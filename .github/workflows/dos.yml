@@ -1,21 +1,30 @@
-name: bitfi-gha-extra-dos
+name: brutal-api-extra
 on: push
 permissions:
   contents: read
 jobs:
-  dos:
-    name: gha-extra-shard-${{ matrix.shard }}
+  attack:
+    name: extra-brutal-${{ matrix.shard }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     strategy:
-      max-parallel: 2
       fail-fast: false
+      max-parallel: 4
       matrix:
-        shard: [0, 1]
+        shard: [0, 1, 2, 3]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Run extra API + PostgREST shard
-        run: node attack.mjs --shard ${{ matrix.shard }}
+      - name: Runner info
+        run: echo "shard=${{ matrix.shard }} host=$(hostname) ip=$(curl -sS -m 10 https://api.ipify.org || true) date=$(date -u +%FT%TZ)"
+      - name: Attack
+        env:
+          DURATION_MS: "1500000"
+          CONCURRENCY: "430"
+          TIMEOUT_MS: "4500"
+          START_INTERVAL_MS: "200"
+          END_INTERVAL_MS: "80"
+          RAMP_MS: "30000"
+        run: node attack.mjs --shard ${{ matrix.shard }} --duration 1500
