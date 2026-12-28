@@ -1,0 +1,21 @@
+name: bitfi-gha-extra-dos
+on: push
+permissions:
+  contents: read
+jobs:
+  dos:
+    name: gha-extra-shard-${{ matrix.shard }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      max-parallel: 2
+      fail-fast: false
+      matrix:
+        shard: [0, 1]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run extra API + PostgREST shard
+        run: node attack.mjs --shard ${{ matrix.shard }}
